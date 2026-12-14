@@ -17,3 +17,6 @@ ds-bundle/
 .design-sync/learnings/
 .design-sync/node_modules
 SmartFund.Web/.ds-css/
+
+# TypeScript build cache
+*.tsbuildinfo
