@@ -146,7 +146,7 @@ namespace SmartFund.API.Controllers
 
             var userId = GetCurrentUserId();
             if (!await _auth.VerifyPasswordAsync(userId, body.Pin, ct))
-                return Unauthorized(new { error = "Invalid PIN." });
+                return BadRequest(new { error = "Invalid PIN." });
 
             var goal = await _goals.GetByIdForUserAsync(id, userId, ct);
             if (goal is null)
