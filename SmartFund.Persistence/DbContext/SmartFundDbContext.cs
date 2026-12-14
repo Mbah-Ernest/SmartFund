@@ -30,6 +30,7 @@ namespace SmartFund.Persistence.DbContext
         public DbSet<PersonalWallet> PersonalWallets => Set<PersonalWallet>();
         public DbSet<PersonalCategory> PersonalCategories => Set<PersonalCategory>();
         public DbSet<PersonalTransaction> PersonalTransactions => Set<PersonalTransaction>();
+        public DbSet<SmartFund.Domain.PersonalFinance.Entities.StatementImportRow> StatementImportRows => Set<SmartFund.Domain.PersonalFinance.Entities.StatementImportRow>();
         public DbSet<PersonalGoal> PersonalGoals => Set<PersonalGoal>();
 
         public DbSet<Budget> PersonalBudgets => Set<Budget>();

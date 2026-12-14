@@ -23,6 +23,7 @@ import DebtsPage from './modules/personalFinance/pages/DebtsPage';
 import BankConnectionPage from './modules/personalFinance/pages/BankConnectionPage';
 import BankInboxPage from './modules/personalFinance/pages/BankInboxPage';
 import BankRulesPage from './modules/personalFinance/pages/BankRulesPage';
+import StatementUploadPage from './modules/personalFinance/pages/StatementUploadPage';
 import AiChatPage from './modules/personalFinance/pages/AiChatPage';
 import IncomeSchedulePage from './modules/personalFinance/pages/IncomeSchedulePage';
 import StocksPage from './modules/stocks/pages/StocksPage';
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="finance/bank/inbox" element={<BankInboxPage />} />
         <Route path="finance/bank/rules" element={<BankRulesPage />} />
         <Route path="finance/bank-test" element={<BankConnectionPage />} />
+        <Route path="finance/statements" element={<StatementUploadPage />} />
         <Route path="finance/ai-chat" element={<AiChatPage />} />
         <Route path="finance/income-schedule" element={<IncomeSchedulePage />} />
         <Route path="finance/stocks" element={<StocksPage />} />

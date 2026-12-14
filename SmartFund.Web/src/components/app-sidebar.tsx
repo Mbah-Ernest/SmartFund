@@ -10,6 +10,7 @@ import {
   Wallet,
   Tags,
   Building2,
+  Upload,
   Inbox,
   GitBranch,
   HandCoins,
@@ -75,6 +76,7 @@ const personalFinanceItems = [
 ];
 
 const bankItems = [
+  { title: 'Upload Statement', href: '/finance/statements', icon: Upload },
   { title: 'Bank', href: '/finance/bank', icon: Building2 },
   { title: 'Bank Inbox', href: '/finance/bank/inbox', icon: Inbox },
   { title: 'Bank Rules', href: '/finance/bank/rules', icon: GitBranch },

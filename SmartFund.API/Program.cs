@@ -184,6 +184,9 @@ builder.Services.AddScoped<SmartFund.Application.Interfaces.IMonoApiClient, Mono
 builder.Services.AddScoped<CategorizationEngine>();
 builder.Services.AddScoped<BankInboxService>();
 builder.Services.AddScoped<TransferDetectionService>();
+builder.Services.AddScoped<IStatementImportStore, SmartFund.Persistence.Repositories.StatementImportStore>();
+builder.Services.AddScoped<IOpayStatementParser, SmartFund.Infrastructure.Pdf.OpayStatementParser>();
+builder.Services.AddScoped<OpayStatementImportService>();
 builder.Services.AddScoped<BankSyncService>();
 builder.Services.AddScoped<BankLinkingService>();
 builder.Services.AddHostedService<MonoSyncJob>();

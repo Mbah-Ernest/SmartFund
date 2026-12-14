@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SmartFund.Application\SmartFund.Application.csproj" />
     <ProjectReference Include="..\SmartFund.Domain\SmartFund.Domain.csproj" />
+    <ProjectReference Include="..\SmartFund.Infrastructure\SmartFund.Infrastructure.csproj" />
     <ProjectReference Include="..\SmartFund.Persistence\SmartFund.Persistence.csproj" />
   </ItemGroup>
 

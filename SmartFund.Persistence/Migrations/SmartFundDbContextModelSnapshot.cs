@@ -1366,6 +1366,53 @@ namespace SmartFund.Persistence.Migrations
                     b.ToTable("RecurringPatterns", (string)null);
                 });
 
+            modelBuilder.Entity("SmartFund.Domain.PersonalFinance.Entities.StatementImportRow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("PersonalTransactionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("WalletId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalTransactionId");
+
+                    b.HasIndex("UserId", "AccountNumber");
+
+                    b.HasIndex("UserId", "Fingerprint")
+                        .IsUnique();
+
+                    b.ToTable("StatementImportRows", (string)null);
+                });
+
             modelBuilder.Entity("SmartFund.Domain.Stocks.Entities.AiBrief", b =>
                 {
                     b.Property<long>("Id")
@@ -1887,6 +1934,15 @@ namespace SmartFund.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartFund.Domain.PersonalFinance.Entities.StatementImportRow", b =>
+                {
+                    b.HasOne("SmartFund.Domain.PersonalFinance.Entities.PersonalTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("PersonalTransactionId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
