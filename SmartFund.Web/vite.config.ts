@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Visual Studio typically launches the API on HTTPS in Development. Default to that.
-// Override with VITE_API_PROXY_TARGET if you run the API elsewhere.
-const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'https://localhost:7274';
+// `dotnet run` uses the http profile (5123) by default. Visual Studio's https profile
+// listens on 7274. Override with VITE_API_PROXY_TARGET if you run the API elsewhere.
+const apiTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:5123';
 
 export default defineConfig({
   plugins: [react()],
