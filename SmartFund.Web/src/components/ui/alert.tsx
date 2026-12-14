@@ -19,6 +19,9 @@ const alertVariants = cva(
   },
 );
 
+/**
+ * @category Feedback
+ */
 function Alert({
   className,
   variant,

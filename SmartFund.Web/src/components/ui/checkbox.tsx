@@ -4,6 +4,9 @@ import { CheckIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Forms
+ */
 function Checkbox({
   className,
   ...props

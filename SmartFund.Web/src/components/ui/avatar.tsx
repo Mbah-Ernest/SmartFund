@@ -3,6 +3,9 @@ import * as AvatarPrimitive from '@radix-ui/react-avatar';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Data Display
+ */
 function Avatar({
   className,
   ...props

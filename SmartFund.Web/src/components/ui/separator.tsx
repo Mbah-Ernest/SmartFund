@@ -3,6 +3,9 @@ import * as SeparatorPrimitive from '@radix-ui/react-separator';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Layout
+ */
 function Separator({
   className,
   orientation = 'horizontal',

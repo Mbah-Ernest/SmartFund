@@ -3,6 +3,9 @@ import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Layout
+ */
 function ScrollArea({
   className,
   children,

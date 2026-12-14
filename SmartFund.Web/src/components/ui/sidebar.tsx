@@ -141,6 +141,9 @@ function SidebarProvider({
   );
 }
 
+/**
+ * @category Navigation
+ */
 function Sidebar({
   side = 'left',
   variant = 'sidebar',

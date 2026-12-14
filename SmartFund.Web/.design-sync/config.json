@@ -1,0 +1,29 @@
+{
+  "projectId": "7dfb9f91-149b-4958-b414-0dd95032a2f6",
+  "shape": "package",
+  "pkg": "smartfund-web",
+  "globalName": "SmartFundUI",
+  "buildCmd": "npm run build:ds",
+  "tsconfig": "./tsconfig.json",
+  "cssEntry": "./dist-lib/smartfund-web.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "componentSrcMap": {
+    "Toaster": "src/components/ui/sonner.tsx",
+    "Sidebar": "src/components/ui/sidebar.tsx"
+  },
+  "runtimeFontPrefixes": ["Inter"],
+  "overrides": {
+    "AlertDialog": { "cardMode": "single", "viewport": "480x320" },
+    "Dialog": { "cardMode": "single", "viewport": "480x560" },
+    "DropdownMenu": { "cardMode": "single", "viewport": "320x380" },
+    "Popover": { "cardMode": "single", "viewport": "340x360" },
+    "Sheet": { "cardMode": "single", "viewport": "420x520" },
+    "Tooltip": { "cardMode": "single", "viewport": "320x160" },
+    "Sidebar": { "cardMode": "single", "viewport": "880x560" },
+    "Alert": { "cardMode": "column" },
+    "Card": { "cardMode": "column" },
+    "Field": { "cardMode": "column" },
+    "Tabs": { "cardMode": "column" },
+    "Toaster": { "cardMode": "single", "primaryStory": "Success" }
+  }
+}

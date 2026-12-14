@@ -2,6 +2,9 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Layout
+ */
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div

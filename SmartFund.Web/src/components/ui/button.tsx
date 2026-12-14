@@ -36,6 +36,9 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * @category Actions
+ */
 function Button({
   className,
   variant,

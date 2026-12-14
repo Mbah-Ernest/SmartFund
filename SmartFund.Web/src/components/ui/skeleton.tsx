@@ -1,5 +1,8 @@
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Feedback
+ */
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div

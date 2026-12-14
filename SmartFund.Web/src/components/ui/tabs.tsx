@@ -3,6 +3,9 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Navigation
+ */
 function Tabs({
   className,
   ...props

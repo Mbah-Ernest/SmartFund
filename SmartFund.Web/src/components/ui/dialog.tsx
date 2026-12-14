@@ -4,6 +4,9 @@ import { XIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+/**
+ * @category Overlays
+ */
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {

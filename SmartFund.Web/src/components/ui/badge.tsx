@@ -25,6 +25,9 @@ const badgeVariants = cva(
   },
 );
 
+/**
+ * @category Feedback
+ */
 function Badge({
   className,
   variant,

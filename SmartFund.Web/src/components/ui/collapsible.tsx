@@ -1,5 +1,8 @@
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
 
+/**
+ * @category Layout
+ */
 function Collapsible({
   ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {

@@ -16,6 +16,9 @@ function TooltipProvider({
   );
 }
 
+/**
+ * @category Overlays
+ */
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
