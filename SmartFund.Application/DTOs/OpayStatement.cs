@@ -42,6 +42,8 @@ namespace SmartFund.Application.DTOs
         int AlreadyImported,
         int FailedAttemptsSkipped,
         int InternalTransfers,
+        int LoansAdded,
+        int LoanRepayments,
         DateTime PeriodStart,
         DateTime PeriodEnd,
         IReadOnlyList<StatementImportWallet> Wallets,

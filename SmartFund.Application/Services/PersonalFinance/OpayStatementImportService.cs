@@ -27,6 +27,9 @@ namespace SmartFund.Application.Services.PersonalFinance
         private readonly ILedgerAccountRepository _accountRepo;
         private readonly IPersonalBudgetRepository _budgetRepo;
         private readonly IPersonalBudgetTrackingRepository _trackingRepo;
+        private const string LoanMarker = "From OPay statement";
+
+        private readonly IPersonalDebtRepository _debtRepo;
         private readonly CategorizationEngine _rules;
         private readonly IAuditService _audit;
 
@@ -40,9 +43,11 @@ namespace SmartFund.Application.Services.PersonalFinance
             ILedgerAccountRepository accountRepo,
             IPersonalBudgetRepository budgetRepo,
             IPersonalBudgetTrackingRepository trackingRepo,
+            IPersonalDebtRepository debtRepo,
             CategorizationEngine rules,
             IAuditService audit)
         {
+            _debtRepo = debtRepo;
             _parser = parser;
             _store = store;
             _walletRepo = walletRepo;
@@ -143,7 +148,10 @@ namespace SmartFund.Application.Services.PersonalFinance
 
             // Also persists the budget and opening-balance changes above, in the same transaction.
             // Saved oldest first: the ledger view orders same-day entries by id.
-            await _store.SaveAsync(userId, account, imports.OrderBy(i => i.Time).Select(i => i.Import).ToList(), ct);
+            var loansAdded = 0;
+            var loanRepayments = 0;
+            await _store.SaveAsync(userId, account, imports.OrderBy(i => i.Time).Select(i => i.Import).ToList(),
+                async token => (loansAdded, loanRepayments) = await TrackLoansAsync(userId, entries, warnings, token), ct);
 
             var walletResults = new List<StatementImportWallet>();
             foreach (var section in statement.Sections)
@@ -169,8 +177,82 @@ namespace SmartFund.Application.Services.PersonalFinance
                 $"{planned - added} already present.", null, ct);
 
             return new OpayImportResult(
-                added, planned - added, plan.FailedAttempts, transfers.Count,
+                added, planned - added, plan.FailedAttempts, transfers.Count, loansAdded, loanRepayments,
                 statement.PeriodStart, statement.PeriodEnd, walletResults, warnings);
+        }
+
+        /// <summary>
+        /// Money from a loan app opens a debt and money paid to it pays the debt down. The statement
+        /// does not show what is due, so anything repaid above the amount received counts as interest.
+        /// </summary>
+        private async Task<(int Added, int Repayments)> TrackLoansAsync(
+            long userId, List<PlannedEntry> entries, List<string> warnings, CancellationToken ct)
+        {
+            var events = entries
+                .Select(e => (Lender: LoanLenders.Find(e.Leg.Row.Description), Entry: e))
+                .Where(e => e.Lender is not null)
+                .OrderBy(e => e.Entry.Leg.Row.Time)
+                .ToList();
+            if (events.Count == 0) return (0, 0);
+
+            var debts = await _debtRepo.ListByUserAsync(userId, ct);
+            var added = 0;
+            var repayments = 0;
+            var unmatched = 0m;
+
+            foreach (var (lender, entry) in events)
+            {
+                var date = entry.Leg.Row.Time.Date;
+
+                if (entry.Type == PersonalTransactionType.Income)
+                {
+                    var debt = PersonalDebt.Create(userId, lender!, entry.Amount, entry.Amount, date.AddDays(30),
+                        $"{LoanMarker}: borrowed {date:dd MMM yyyy}. Check the due date and any interest.");
+                    await _debtRepo.AddAsync(debt, ct);
+                    await _debtRepo.SaveChangesAsync(ct); // a payment needs the debt's id
+                    debts.Add(debt);
+                    added++;
+                    continue;
+                }
+
+                var mine = debts
+                    .Where(d => d.CreditorName == lender && d.Status != DebtStatus.Forgiven
+                        && d.Description?.StartsWith(LoanMarker, StringComparison.Ordinal) == true)
+                    .OrderBy(d => d.Id)
+                    .ToList();
+                if (mine.Count == 0)
+                {
+                    unmatched += entry.Amount;
+                    continue;
+                }
+
+                var open = mine.Where(d => d.Status == DebtStatus.Active).ToList();
+                if (open.Count == 0) open.Add(mine[^1]);
+
+                var left = entry.Amount;
+                foreach (var debt in open)
+                {
+                    if (left <= 0) break;
+
+                    if (ReferenceEquals(debt, open[^1]) && left > debt.RemainingBalance)
+                        debt.UpdateDetails(debt.CreditorName, debt.TotalAmountDue + (left - debt.RemainingBalance), debt.DueDate, debt.Description);
+
+                    var payment = Math.Min(left, debt.RemainingBalance);
+                    debt.RecordPayment(payment, date, LoanMarker);
+                    left -= payment;
+                }
+                repayments++;
+            }
+
+            await _debtRepo.SaveChangesAsync(ct);
+
+            if (unmatched > 0)
+                warnings.Add($"₦{unmatched:N2} of loan repayments had no matching loan in your statements, probably borrowed before they start.");
+            var stillOpen = debts.Count(d => d.Status == DebtStatus.Active && d.Description?.StartsWith(LoanMarker, StringComparison.Ordinal) == true);
+            if (stillOpen > 0)
+                warnings.Add($"{stillOpen} loan(s) still show as owing. If you paid from another account, record that on the Debts page.");
+
+            return (added, repayments);
         }
 
         private static void AddGapWarning(OpayStatement statement, List<ImportCoverage> coverage, List<string> warnings)

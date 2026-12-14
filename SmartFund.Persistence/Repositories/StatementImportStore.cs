@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -31,7 +32,12 @@ namespace SmartFund.Persistence.Repositories
                     g.Min(r => r.TransactionDate), g.Max(r => r.TransactionDate)))
                 .ToListAsync(ct);
 
-        public async Task SaveAsync(long userId, string accountNumber, IReadOnlyList<PendingImport> imports, CancellationToken ct)
+        public async Task SaveAsync(
+            long userId,
+            string accountNumber,
+            IReadOnlyList<PendingImport> imports,
+            Func<CancellationToken, Task> alsoInSameTransaction,
+            CancellationToken ct)
         {
             await using var transaction = await _db.Database.BeginTransactionAsync(ct);
 
@@ -52,6 +58,8 @@ namespace SmartFund.Persistence.Repositories
                 userId, l.Fingerprint, accountNumber, l.Section,
                 l.Transaction.WalletId, l.Transaction.Date, l.Transaction.Id)), ct);
             await _db.SaveChangesAsync(ct);
+
+            await alsoInSameTransaction(ct);
 
             await transaction.CommitAsync(ct);
         }

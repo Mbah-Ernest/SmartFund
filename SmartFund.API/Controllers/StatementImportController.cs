@@ -43,6 +43,8 @@ public sealed class StatementImportController : SmartFundControllerBase
             result.AlreadyImported,
             result.FailedAttemptsSkipped,
             result.InternalTransfers,
+            result.LoansAdded,
+            result.LoanRepayments,
             result.PeriodStart,
             result.PeriodEnd,
             result.Wallets,

@@ -220,6 +220,9 @@ namespace SmartFund.Application.Services.PersonalFinance
             var names = accountName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var mine = names.Length >= 2 && Has(names[0]) && names.Skip(1).Any(Has);
 
+            if (LoanLenders.Find(description) is not null)
+                return isDebit ? "Loan repayment" : "Loan received";
+
             if (isDebit)
             {
                 if (Starts("Airtime")) return "Airtime";

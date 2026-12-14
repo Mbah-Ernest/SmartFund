@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -23,6 +23,8 @@ import { AlertCircle } from 'lucide-react';
 import { cn, maskAmount, formatDate } from '@/lib/utils';
 import { usePrivacy } from '@/contexts/PrivacyContext';
 import { computeRunningBalance } from '../utils/ledgerUtils';
+import { inPeriod, type Period } from '../utils/periods';
+import PeriodFilter from '../components/PeriodFilter';
 import QuickEntrySheet from '../components/QuickEntrySheet';
 import OpeningBalancePrompt from '../components/OpeningBalancePrompt';
 import WalletLedgerTable from '../components/WalletLedgerTable';
@@ -34,10 +36,10 @@ import BulkReconcileSheet from '../components/BulkReconcileSheet';
 type SortField = 'newest' | 'oldest' | 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 
 const SORT_OPTIONS: { value: SortField; label: string }[] = [
-  { value: 'newest', label: 'Newest first (input time)' },
-  { value: 'oldest', label: 'Oldest first (input time)' },
-  { value: 'date-desc', label: 'Transaction date ↓' },
-  { value: 'date-asc', label: 'Transaction date ↑' },
+  { value: 'date-desc', label: 'Most recent first' },
+  { value: 'date-asc', label: 'Oldest first' },
+  { value: 'newest', label: 'Recently entered first' },
+  { value: 'oldest', label: 'Recently entered last' },
   { value: 'amount-desc', label: 'Amount ↓ (highest)' },
   { value: 'amount-asc', label: 'Amount ↑ (lowest)' },
 ];
@@ -86,8 +88,10 @@ export default function TransactionsPage() {
   // All-tab state
   const [allRows, setAllRows] = useState<PersonalTransactionDto[]>([]);
   const [allLoading, setAllLoading] = useState(true);
-  const [sortBy, setSortBy] = useState<SortField>('newest');
+  const [sortBy, setSortBy] = useState<SortField>('date-desc');
   const [filterType, setFilterType] = useState<string>('all');
+  const [period, setPeriod] = useState<Period>('month');
+  const [limit, setLimit] = useState(100);
 
   // Per-wallet cache: Map<walletId, { txs, loading }>
   const [walletTxCache, setWalletTxCache] = useState<Map<number, PersonalTransactionDto[]>>(new Map());
@@ -232,10 +236,24 @@ export default function TransactionsPage() {
 
   // ── All-tab filtering/sorting ─────────────────────────────────────────────
 
+  const periodRows = useMemo(() => allRows.filter((r) => inPeriod(r.date, period)), [allRows, period]);
+
   const filtered = useMemo(() => {
-    if (filterType === 'all') return allRows;
-    return allRows.filter((r) => r.type.toLowerCase() === filterType);
-  }, [allRows, filterType]);
+    if (filterType === 'all') return periodRows;
+    return periodRows.filter((r) => r.type.toLowerCase() === filterType);
+  }, [periodRows, filterType]);
+
+  // Transfers move money between your own wallets, so they count as neither in nor out.
+  const totals = useMemo(() => {
+    let moneyIn = 0;
+    let moneyOut = 0;
+    for (const r of periodRows) {
+      const t = r.type.toLowerCase();
+      if (t === 'income') moneyIn += r.amount;
+      else if (t === 'expense' || t === 'investment') moneyOut += r.amount;
+    }
+    return { moneyIn, moneyOut };
+  }, [periodRows]);
 
   const sorted = useMemo(() => {
     const list = [...filtered];
@@ -249,6 +267,9 @@ export default function TransactionsPage() {
       default: return list;
     }
   }, [filtered, sortBy]);
+
+  const visible = sorted.slice(0, limit);
+  const groupByDay = sortBy === 'date-desc' || sortBy === 'date-asc';
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -312,6 +333,13 @@ export default function TransactionsPage() {
         <TabsContent value="all" className="mt-4 space-y-3">
           {/* Sort & filter bar */}
           <div className="mb-2 rounded-2xl border bg-card p-4 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <PeriodFilter value={period} onChange={(p) => { setPeriod(p); setLimit(100); }} />
+            <div className="flex gap-4 text-sm font-semibold tabular-nums">
+              <span className="text-emerald-600 dark:text-emerald-400">In {maskAmount(totals.moneyIn, isPrivate)}</span>
+              <span className="text-rose-600 dark:text-rose-400">Out {maskAmount(totals.moneyOut, isPrivate)}</span>
+            </div>
+          </div>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
               <SelectTrigger className="h-10 w-full min-w-[220px] lg:w-auto">
@@ -358,14 +386,25 @@ export default function TransactionsPage() {
                 <CardContent className="flex h-40 items-center justify-center">
                   <div className="flex flex-col items-center gap-2 text-center">
                     <p className="text-sm font-medium text-muted-foreground">No transactions found</p>
-                    <p className="text-xs text-muted-foreground">Use the + button or the wallet tabs to record one</p>
+                    {period !== 'all' && allRows.length > 0 ? (
+                      <Button type="button" variant="outline" size="sm" onClick={() => setPeriod('all')}>
+                        Show all time
+                      </Button>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Use the + button or the wallet tabs to record one</p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
             ) : (
-              sorted.map((tx) => (
+              visible.map((tx, index) => (
+                <Fragment key={tx.id}>
+                {groupByDay && tx.date.slice(0, 10) !== visible[index - 1]?.date.slice(0, 10) && (
+                  <h2 className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {inPeriod(tx.date, 'today') ? 'Today' : formatDate(tx.date)}
+                  </h2>
+                )}
                 <div
-                  key={tx.id}
                   className={cn(
                     'cursor-pointer rounded-r-xl border bg-card px-4 py-3 shadow-sm transition-colors duration-150 hover:bg-muted/50 sm:px-5 sm:py-4',
                     'flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4',
@@ -422,7 +461,13 @@ export default function TransactionsPage() {
                     {maskAmount(tx.amount, isPrivate)}
                   </span>
                 </div>
+                </Fragment>
               ))
+            )}
+            {!allLoading && sorted.length > visible.length && (
+              <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => setLimit(limit + 100)}>
+                Show more ({sorted.length - visible.length} left)
+              </Button>
             )}
           </div>
         </TabsContent>
@@ -449,8 +494,11 @@ export default function TransactionsPage() {
                 </Button>
               </div>
 
-              <div className="max-h-[calc(100vh-260px)] overflow-auto pr-1">
+              <PeriodFilter value={period} onChange={setPeriod} />
+
+              <div className="max-h-[calc(100vh-310px)] overflow-auto pr-1">
                 <WalletLedgerTable
+                  period={period}
                   transactions={txs}
                   openingBalance={w.openingBalance ?? 0}
                   loading={isLoading}

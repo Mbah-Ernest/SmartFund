@@ -22,6 +22,11 @@ namespace SmartFund.Application.Interfaces
         Task<List<ImportCoverage>> GetCoverageAsync(long userId, string accountNumber, CancellationToken ct);
 
         /// <summary>Saves everything, including pending changes to tracked entities, or nothing.</summary>
-        Task SaveAsync(long userId, string accountNumber, IReadOnlyList<PendingImport> imports, CancellationToken ct);
+        Task SaveAsync(
+            long userId,
+            string accountNumber,
+            IReadOnlyList<PendingImport> imports,
+            Func<CancellationToken, Task> alsoInSameTransaction,
+            CancellationToken ct);
     }
 }

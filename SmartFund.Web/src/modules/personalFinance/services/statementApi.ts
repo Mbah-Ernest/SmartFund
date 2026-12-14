@@ -6,6 +6,8 @@ export type OpayImportResultDto = {
   alreadyImported: number;
   failedAttemptsSkipped: number;
   internalTransfers: number;
+  loansAdded: number;
+  loanRepayments: number;
   periodStart: string;
   periodEnd: string;
   wallets: { name: string; balance: number; statementClosingBalance: number | null }[];

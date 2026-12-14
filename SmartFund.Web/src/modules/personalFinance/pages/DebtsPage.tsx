@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Plus, AlertTriangle, RefreshCw, CreditCard, TrendingDown, Lightbulb } from 'lucide-react';
+import { Plus, AlertTriangle, RefreshCw, CreditCard, TrendingDown, Lightbulb, History } from 'lucide-react';
 import { getDebts, getDebtInsights, deleteDebt, forgiveDebt } from '../services/personalFinanceApi';
 import type { PersonalDebtDto, DebtInsightsDto, RankedDebt } from '../types/financeTypes';
 import AddDebtSheet from '../components/AddDebtSheet';
@@ -94,6 +94,9 @@ export default function DebtsPage() {
     return debts;
   }, [debts, filter]);
 
+  const activeDebts = useMemo(() => debts.filter((d) => d.status === 'Active'), [debts]);
+  const currentDebt = activeDebts.reduce((sum, d) => sum + d.remainingBalance, 0);
+
   const overdueDebts = useMemo(() =>
     debts.filter((d) => d.status === 'Active' && d.daysUntilDue < 0),
     [debts]);
@@ -169,32 +172,18 @@ export default function DebtsPage() {
       )}
 
       {/* Summary cards */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2">
         {loading ? (
-          Array.from({ length: 4 }).map((_, i) => (
+          Array.from({ length: 2 }).map((_, i) => (
             <Card key={i}><CardContent className="p-5"><Skeleton className="h-16 w-full" /></CardContent></Card>
           ))
         ) : (
           <>
             <Card>
               <CardContent className="p-5">
-                <p className="text-xs text-muted-foreground mb-1">Total Owed</p>
-                <p className="text-xl font-bold">{maskAmount(totalOwed, isPrivate)}</p>
-                <p className="text-xs text-muted-foreground mt-1">{debts.filter(d => d.status === 'Active').length} active debt{debts.filter(d => d.status === 'Active').length !== 1 ? 's' : ''}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5">
-                <p className="text-xs text-muted-foreground mb-1">Total Interest</p>
-                <p className="text-xl font-bold">{maskAmount(totalInterest, isPrivate)}</p>
-                <p className="text-xs text-muted-foreground mt-1">cost of borrowing</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-5">
-                <p className="text-xs text-muted-foreground mb-1">Total Paid</p>
-                <p className="text-xl font-bold text-success">{maskAmount(totalPaid, isPrivate)}</p>
-                <p className="text-xs text-muted-foreground mt-1">{percentPaid.toFixed(1)}% cleared</p>
+                <p className="text-xs text-muted-foreground mb-1">You Owe Now</p>
+                <p className="text-xl font-bold">{maskAmount(currentDebt, isPrivate)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{activeDebts.length} active debt{activeDebts.length !== 1 ? 's' : ''}</p>
               </CardContent>
             </Card>
             <Card>
@@ -232,6 +221,9 @@ export default function DebtsPage() {
           </TabsTrigger>
           <TabsTrigger value="insights" className="flex items-center gap-1.5">
             <Lightbulb className="h-3.5 w-3.5" /> Insights
+          </TabsTrigger>
+          <TabsTrigger value="history" className="flex items-center gap-1.5">
+            <History className="h-3.5 w-3.5" /> History
           </TabsTrigger>
           <TabsTrigger value="charts" className="flex items-center gap-1.5">
             <TrendingDown className="h-3.5 w-3.5" /> Charts
@@ -306,6 +298,33 @@ export default function DebtsPage() {
           ) : (
             <p className="text-muted-foreground text-sm">No insights available.</p>
           )}
+        </TabsContent>
+
+        {/* ── History tab: all-time figures ── */}
+        <TabsContent value="history" className="mt-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Card>
+              <CardContent className="p-5">
+                <p className="text-xs text-muted-foreground mb-1">Total Owed</p>
+                <p className="text-xl font-bold">{maskAmount(totalOwed, isPrivate)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{debts.filter(d => d.status === 'Active').length} active debt{debts.filter(d => d.status === 'Active').length !== 1 ? 's' : ''}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-5">
+                <p className="text-xs text-muted-foreground mb-1">Total Interest</p>
+                <p className="text-xl font-bold">{maskAmount(totalInterest, isPrivate)}</p>
+                <p className="text-xs text-muted-foreground mt-1">cost of borrowing</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-5">
+                <p className="text-xs text-muted-foreground mb-1">Total Paid</p>
+                <p className="text-xl font-bold text-success">{maskAmount(totalPaid, isPrivate)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{percentPaid.toFixed(1)}% cleared</p>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         {/* ── Charts tab ── */}

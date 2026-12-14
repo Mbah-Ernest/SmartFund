@@ -81,6 +81,10 @@ export default function StatementUploadPage() {
             <ul className="text-muted-foreground">
               <li>{result.alreadyImported.toLocaleString()} already imported, skipped</li>
               <li>{result.internalTransfers.toLocaleString()} new moves between Wallet and Savings, not counted as spending</li>
+              <li>
+                {result.loansAdded} loans added to <Link to="/finance/debts" className="underline">Debts</Link>,{' '}
+                {result.loanRepayments} loan repayments applied
+              </li>
               <li>{result.failedAttemptsSkipped.toLocaleString()} failed payment attempts in this file, left out</li>
             </ul>
             <ul>

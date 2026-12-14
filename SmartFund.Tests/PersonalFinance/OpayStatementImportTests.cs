@@ -115,6 +115,10 @@ namespace SmartFund.Tests.PersonalFinance
         [InlineData("Transfer to ADA PERSON | Some Bank", true, "To my other accounts")]
         [InlineData("Transfer from SOMEONE ELSE", false, "Money received")]
         [InlineData("OWealth Interest Earned", false, "Interest")]
+        [InlineData("Transfer from EaseMoni(OPay MFB) | OPay", false, "Loan received")]
+        [InlineData("EaseMoni loan repayment", true, "Loan repayment")]
+        [InlineData("Transfer to ADA PERSON | Branch International Finance Company Limited", true, "Loan repayment")]
+        [InlineData("Transfer to ADA PERSON | CREDIT DIRECT LIMITED", true, "To my other accounts")]
         public void CategoryFor_SortsCommonDescriptions(string description, bool isDebit, string expected) =>
             OpayImportPlanner.CategoryFor(description, isDebit, "ADA TEST PERSON").Should().Be(expected);
 

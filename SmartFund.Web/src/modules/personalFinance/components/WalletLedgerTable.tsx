@@ -22,6 +22,7 @@ import { usePrivacy } from '@/contexts/PrivacyContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { computeRunningBalance } from '../utils/ledgerUtils';
 import { updateTransactionDescription, deleteTransaction } from '../services/personalFinanceApi';
+import { inPeriod, type Period } from '../utils/periods';
 import EditTransactionSheet from './EditTransactionSheet';
 import type { PersonalTransactionDto } from '../types/financeTypes';
 
@@ -29,6 +30,7 @@ interface Props {
   transactions: PersonalTransactionDto[];
   openingBalance: number;
   loading: boolean;
+  period: Period;
   onDescriptionUpdated?: () => void;
 }
 
@@ -186,10 +188,22 @@ function SourceBadge({ source }: { source: string }) {
   return null;
 }
 
-export default function WalletLedgerTable({ transactions, openingBalance, loading, onDescriptionUpdated }: Props) {
+export default function WalletLedgerTable({ transactions, openingBalance, loading, period, onDescriptionUpdated }: Props) {
   const isMobile = useIsMobile();
   const { isPrivate } = usePrivacy();
-  const rows = computeRunningBalance(transactions, openingBalance);
+  const [limit, setLimit] = useState(100);
+  // Balances are worked out over the whole history, then the chosen period is shown newest first.
+  const matching = computeRunningBalance(transactions, openingBalance)
+    .filter((tx) => inPeriod(tx.date, period))
+    .reverse();
+  const rows = matching.slice(0, limit);
+  const showOpening = openingBalance !== 0 && period === 'all' && rows.length === matching.length;
+  const emptyText = period === 'all' ? 'No transactions yet' : 'No transactions in this period';
+  const showMore = matching.length > rows.length && (
+    <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => setLimit(limit + 100)}>
+      Show more ({matching.length - rows.length} older)
+    </Button>
+  );
 
   if (loading) {
     return (
@@ -207,25 +221,13 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
         {rows.length > 0 && (
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-              {rows.length} transaction{rows.length !== 1 ? 's' : ''}
+              {matching.length} transaction{matching.length !== 1 ? 's' : ''}
             </span>
-          </div>
-        )}
-        {openingBalance !== 0 && (
-          <div className="rounded-xl border bg-muted/40 px-4 py-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  Opening Balance
-                </span>
-              </div>
-              <span className="text-sm font-bold tabular-nums">{maskAmount(openingBalance, isPrivate)}</span>
-            </div>
           </div>
         )}
         {rows.length === 0 ? (
           <div className="flex h-28 items-center justify-center rounded-xl border bg-card">
-            <p className="text-sm text-muted-foreground">No transactions yet</p>
+            <p className="text-sm text-muted-foreground">{emptyText}</p>
           </div>
         ) : (
           rows.map((tx) => {
@@ -285,6 +287,19 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
             );
           })
         )}
+        {showMore}
+        {showOpening && (
+          <div className="rounded-xl border bg-muted/40 px-4 py-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Opening Balance
+                </span>
+              </div>
+              <span className="text-sm font-bold tabular-nums">{maskAmount(openingBalance, isPrivate)}</span>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -295,7 +310,7 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
       {rows.length > 0 && (
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-            {rows.length} transaction{rows.length !== 1 ? 's' : ''}
+            {matching.length} transaction{matching.length !== 1 ? 's' : ''}
           </span>
         </div>
       )}
@@ -311,21 +326,10 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
           </tr>
         </thead>
         <tbody>
-          {openingBalance !== 0 && (
-            <tr className="border-b bg-muted/20">
-              <td className="px-4 py-3 text-xs text-muted-foreground">—</td>
-              <td className="px-4 py-3 font-medium text-muted-foreground italic text-xs">Opening Balance</td>
-              <td className="px-4 py-3 text-right" />
-              <td className="px-4 py-3 text-right" />
-              <td className="px-4 py-3 text-right font-bold tabular-nums">
-                {maskAmount(openingBalance, isPrivate)}
-              </td>
-            </tr>
-          )}
           {rows.length === 0 && (
             <tr>
               <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
-                No transactions yet
+                {emptyText}
               </td>
             </tr>
           )}
@@ -358,10 +362,10 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
                   )}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
-                  {isIncome ? maskAmount(tx.amount, isPrivate) : '—'}
+                  {isIncome || (t === 'transfer' && tx.isIncoming) ? maskAmount(tx.amount, isPrivate) : '—'}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums font-semibold text-rose-600 dark:text-rose-400">
-                  {isExpense ? maskAmount(tx.amount, isPrivate) : (t === 'transfer' ? maskAmount(tx.amount, isPrivate) : '—')}
+                  {isExpense || (t === 'transfer' && !tx.isIncoming) ? maskAmount(tx.amount, isPrivate) : '—'}
                 </td>
                 <td
                   className={cn(
@@ -374,9 +378,21 @@ export default function WalletLedgerTable({ transactions, openingBalance, loadin
               </tr>
             );
           })}
+          {showOpening && (
+            <tr className="border-b bg-muted/20">
+              <td className="px-4 py-3 text-xs text-muted-foreground">—</td>
+              <td className="px-4 py-3 font-medium text-muted-foreground italic text-xs">Opening Balance</td>
+              <td className="px-4 py-3 text-right" />
+              <td className="px-4 py-3 text-right" />
+              <td className="px-4 py-3 text-right font-bold tabular-nums">
+                {maskAmount(openingBalance, isPrivate)}
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
+    {showMore}
     </div>
   );
 }
