@@ -53,6 +53,7 @@ namespace SmartFund.API.Controllers
             var transactions = walletId.HasValue && walletId.Value > 0
                 ? (await _txRepo.ListByUserAsync(userId, ct)).Where(t => t.WalletId == walletId.Value).ToList()
                 : await _txRepo.ListByUserAsync(userId, ct);
+            var incomingTransfers = await _txRepo.ListIncomingTransferIdsAsync(userId, ct);
             var wallets = await _walletRepo.ListAsync(ct);
             var categories = await _categoryRepo.ListAsync(ct);
             var bankAccounts = await _bankAccountRepo.ListAsync(ct);
@@ -108,6 +109,7 @@ namespace SmartFund.API.Controllers
                 Wallet = t.WalletId > 0 && walletMap.TryGetValue(t.WalletId, out var wn) ? wn : $"Wallet #{t.WalletId}",
                 Category = t.CategoryId.HasValue && categoryMap.TryGetValue(t.CategoryId.Value, out var cn) ? cn : "—",
                 Type = TypeName(t.TransactionType),
+                IsIncoming = incomingTransfers.Contains(t.Id),
                 Source = t.Source.ToString(),
                 Date = t.Date,
                 Description = t.Description,

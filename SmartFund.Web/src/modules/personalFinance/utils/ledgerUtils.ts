@@ -11,9 +11,7 @@ export type TransactionWithBalance = PersonalTransactionDto & {
  * Income  → +amount
  * Expense → -amount
  * Adjustment → +amount (signed diff stored in amount field, may be negative)
- * Transfer → neutral (does not change balance of the single wallet view; the
- *             wallet only sees the debit or credit side, not both, so we treat
- *             transfer rows as -amount from the source wallet's perspective)
+ * Transfer → +amount into this wallet, -amount out of it
  */
 export function computeRunningBalance(
   transactions: PersonalTransactionDto[],
@@ -34,10 +32,9 @@ export function computeRunningBalance(
     } else if (t === 'adjustment') {
       // amount field holds signed diff (positive or negative)
       running += tx.amount;
+    } else if (t === 'transfer') {
+      running += tx.isIncoming ? tx.amount : -tx.amount;
     }
-    // Transfer: neutral — the wallet ledger view will show transfer rows but
-    // their effect is already captured by the ledger entries on the other side;
-    // for a single-wallet view we skip the balance change here.
     return { ...tx, runningBalance: running };
   });
 }

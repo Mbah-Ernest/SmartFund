@@ -12,6 +12,9 @@ namespace SmartFund.Application.Interfaces
         Task<List<PersonalTransaction>> ListByWalletIdAsync(long walletId, CancellationToken ct);
         Task<List<PersonalTransaction>> ListAllAsync(CancellationToken ct);
         Task<List<PersonalTransaction>> ListByUserAsync(long userId, CancellationToken ct);
+
+        /// <summary>Ids of transfer lines whose money arrived in the line's wallet.</summary>
+        Task<HashSet<long>> ListIncomingTransferIdsAsync(long userId, CancellationToken ct);
         Task<List<PersonalTransaction>> ListByDateRangeAsync(DateTime from, DateTime to, CancellationToken ct);
         Task<List<PersonalTransaction>> ListByUserAndDateRangeAsync(long userId, DateTime from, DateTime to, CancellationToken ct);
         Task<List<PersonalTransaction>> ListRecentAsync(int take, CancellationToken ct);

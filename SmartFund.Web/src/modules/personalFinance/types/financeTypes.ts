@@ -145,6 +145,8 @@ export type PersonalTransactionDto = {
   categoryId: number | null;
   category: string;
   type: string;
+  /** True for the receiving side of a transfer. */
+  isIncoming: boolean;
   date: string;
   description: string | null;
   source: string;

@@ -163,6 +163,7 @@ public sealed class BankSyncServiceLaunchDateTests
         public Task<PersonalTransaction?> GetByIdAsync(long id, CancellationToken ct) => Task.FromResult<PersonalTransaction?>(null);
         public Task<List<PersonalTransaction>> ListByWalletIdAsync(long walletId, CancellationToken ct) => Task.FromResult(new List<PersonalTransaction>());
         public Task<List<PersonalTransaction>> ListAllAsync(CancellationToken ct) => Task.FromResult(new List<PersonalTransaction>());
+        public Task<System.Collections.Generic.HashSet<long>> ListIncomingTransferIdsAsync(long userId, CancellationToken ct) => Task.FromResult(new System.Collections.Generic.HashSet<long>());
         public Task<List<PersonalTransaction>> ListByUserAsync(long userId, CancellationToken ct) => Task.FromResult(new List<PersonalTransaction>());
         public Task<List<PersonalTransaction>> ListByDateRangeAsync(DateTime from, DateTime to, CancellationToken ct) => Task.FromResult(new List<PersonalTransaction>());
         public Task<List<PersonalTransaction>> ListByUserAndDateRangeAsync(long userId, DateTime from, DateTime to, CancellationToken ct) => Task.FromResult(new List<PersonalTransaction>());

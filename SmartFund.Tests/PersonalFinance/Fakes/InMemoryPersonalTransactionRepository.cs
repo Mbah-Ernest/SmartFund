@@ -51,6 +51,7 @@ internal sealed class InMemoryPersonalTransactionRepository : IPersonalTransacti
     public Task<List<PersonalTransaction>> ListByLedgerTransactionIdAsync(long ledgerTransactionId, CancellationToken ct) =>
         Task.FromResult(Transactions.Where(t => t.LedgerTransactionId == ledgerTransactionId).ToList());
 
+    public Task<System.Collections.Generic.HashSet<long>> ListIncomingTransferIdsAsync(long userId, CancellationToken ct) => Task.FromResult(new System.Collections.Generic.HashSet<long>());
     public Task<List<PersonalTransaction>> ListByUserAsync(long userId, CancellationToken ct) =>
         Task.FromResult(Transactions.Where(x => x.UserId == userId).OrderByDescending(x => x.Date).ToList());
 

@@ -28,6 +28,19 @@ namespace SmartFund.Persistence.Repositories
         public Task<List<PersonalTransaction>> ListByLedgerTransactionIdAsync(long ledgerTransactionId, CancellationToken ct) =>
             _db.PersonalTransactions.Where(t => t.LedgerTransactionId == ledgerTransactionId).ToListAsync(ct);
 
+        public async Task<HashSet<long>> ListIncomingTransferIdsAsync(long userId, CancellationToken ct) =>
+            (await (
+                from t in _db.PersonalTransactions
+                join w in _db.PersonalWallets on t.WalletId equals w.Id
+                where t.UserId == userId
+                    && t.TransactionType == SmartFund.Domain.PersonalFinance.Enums.PersonalTransactionType.Transfer
+                    && _db.LedgerTransactions
+                        .Where(l => l.Id == t.LedgerTransactionId)
+                        .SelectMany(l => l.Entries)
+                        .Any(e => e.AccountId == w.LedgerAccountId && e.Debit.Amount > 0)
+                select t.Id).ToListAsync(ct))
+            .ToHashSet();
+
         public Task<PersonalTransaction?> GetByIdAsync(long id, CancellationToken ct) =>
             _db.PersonalTransactions.FirstOrDefaultAsync(x => x.Id == id, ct);
 
