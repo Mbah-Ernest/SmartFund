@@ -12,7 +12,7 @@ import type {
 
 export async function getStocks(): Promise<StockDto[]> {
   try {
-    const res = await api.get<StockDto[]>('/api/stocks');
+    const res = await api.get<StockDto[]>('/stocks');
     return res.data;
   } catch (err) {
     throw toApiClientError(err);
@@ -26,7 +26,7 @@ export async function addStock(data: {
   sector?: string;
 }): Promise<StockDto> {
   try {
-    const res = await api.post<StockDto>('/api/stocks', data);
+    const res = await api.post<StockDto>('/stocks', data);
     return res.data;
   } catch (err) {
     throw toApiClientError(err);
@@ -35,7 +35,7 @@ export async function addStock(data: {
 
 export async function getStockHistory(ticker: string, days = 60): Promise<StockHistoryDto> {
   try {
-    const res = await api.get<StockHistoryDto>(`/api/stocks/${ticker}/history`, {
+    const res = await api.get<StockHistoryDto>(`/stocks/${ticker}/history`, {
       params: { days },
     });
     return res.data;
@@ -46,7 +46,7 @@ export async function getStockHistory(ticker: string, days = 60): Promise<StockH
 
 export async function getAiBrief(ticker: string): Promise<AiBriefDto | null> {
   try {
-    const res = await api.get<AiBriefDto>(`/api/stocks/${ticker}/brief`);
+    const res = await api.get<AiBriefDto>(`/stocks/${ticker}/brief`);
     return res.data;
   } catch (err: unknown) {
     if ((err as { response?: { status?: number } })?.response?.status === 404) return null;
@@ -56,7 +56,7 @@ export async function getAiBrief(ticker: string): Promise<AiBriefDto | null> {
 
 export async function regenerateBrief(ticker: string): Promise<void> {
   try {
-    await api.post(`/api/stocks/${ticker}/brief/regenerate`);
+    await api.post(`/stocks/${ticker}/brief/regenerate`);
   } catch (err) {
     throw toApiClientError(err);
   }
@@ -64,7 +64,7 @@ export async function regenerateBrief(ticker: string): Promise<void> {
 
 export async function savePrice(data: SavePriceRequest): Promise<{ id: number; ticker: string; date: string }> {
   try {
-    const res = await api.post('/api/prices', data);
+    const res = await api.post('/prices', data);
     return res.data;
   } catch (err) {
     throw toApiClientError(err);
@@ -73,7 +73,7 @@ export async function savePrice(data: SavePriceRequest): Promise<{ id: number; t
 
 export async function deletePrice(id: number): Promise<void> {
   try {
-    await api.delete(`/api/prices/${id}`);
+    await api.delete(`/prices/${id}`);
   } catch (err) {
     throw toApiClientError(err);
   }
@@ -88,7 +88,7 @@ export async function bulkImportPrices(
     const formData = new FormData();
     formData.append('ticker', ticker);
     formData.append('file', file);
-    const res = await api.post('/api/prices/bulk', formData, {
+    const res = await api.post('/prices/bulk', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (e) => {
         if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
@@ -102,7 +102,7 @@ export async function bulkImportPrices(
 
 export async function getWatchlist(): Promise<WatchlistEntryDto[]> {
   try {
-    const res = await api.get<WatchlistEntryDto[]>('/api/stock-watchlist');
+    const res = await api.get<WatchlistEntryDto[]>('/stock-watchlist');
     return res.data;
   } catch (err) {
     throw toApiClientError(err);
@@ -111,7 +111,7 @@ export async function getWatchlist(): Promise<WatchlistEntryDto[]> {
 
 export async function addToWatchlist(data: AddWatchlistRequest): Promise<{ id: number; ticker: string }> {
   try {
-    const res = await api.post('/api/stock-watchlist', data);
+    const res = await api.post('/stock-watchlist', data);
     return res.data;
   } catch (err) {
     throw toApiClientError(err);
@@ -120,7 +120,7 @@ export async function addToWatchlist(data: AddWatchlistRequest): Promise<{ id: n
 
 export async function removeFromWatchlist(ticker: string): Promise<void> {
   try {
-    await api.delete(`/api/stock-watchlist/${ticker}`);
+    await api.delete(`/stock-watchlist/${ticker}`);
   } catch (err) {
     throw toApiClientError(err);
   }
@@ -131,7 +131,7 @@ export async function updateWatchlistHoldings(
   data: UpdateHoldingsRequest,
 ): Promise<void> {
   try {
-    await api.patch(`/api/stock-watchlist/${ticker}`, data);
+    await api.patch(`/stock-watchlist/${ticker}`, data);
   } catch (err) {
     throw toApiClientError(err);
   }
